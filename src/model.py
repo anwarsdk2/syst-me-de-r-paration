@@ -1,39 +1,35 @@
 
+import numpy as np
+
 # Parametres du systeme
 N = 3
-LAMBDA = 0.2
-MU = 0.5
+LAMBDA = 0.2  # Taux de panne par heure
+MU = 0.5      # Taux de reparation par heure
 
 
-def construire_matrice_Q():
+def construire_matrice_Q(nombre_equipes=1):
     """
-    Construction de la matrice generatrice Q
-    pour un systeme de 3 machines.
+    Construit la matrice generatrice Q.
+    Etat i = nombre de machines en panne.
     """
-
-    Q = []
+    Q = np.zeros((N + 1, N + 1))
 
     for i in range(N + 1):
-        ligne = [0.0] * (N + 1)
 
         # Taux de panne
         if i < N:
-            ligne[i + 1] = (N - i) * LAMBDA
+            Q[i, i + 1] = (N - i) * LAMBDA
 
         # Taux de reparation
         if i > 0:
-            ligne[i - 1] = MU
+            Q[i, i - 1] = min(i, nombre_equipes) * MU
 
         # Diagonale
-        ligne[i] = -sum(ligne)
-
-        Q.append(ligne)
+        Q[i, i] = -np.sum(Q[i])
 
     return Q
 
 
 def afficher_matrice(Q):
-    print("\nMatrice generatrice Q :\n")
-
-    for ligne in Q:
-        print(["{:.2f}".format(x) for x in ligne])
+    print("\nMatrice generatrice Q :")
+    print(Q)
